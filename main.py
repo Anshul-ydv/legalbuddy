@@ -1,17 +1,9 @@
 """CLI entrypoint for the contract-processing pipeline.
 
-Examples
---------
-    # Process the default subset (50 contracts) and write outputs/results.{csv,json}
+Examples:
     python main.py
-
-    # Quick smoke test on 3 contracts
     python main.py --limit 3
-
-    # Disable few-shot prompting (ablation)
     python main.py --no-few-shot
-
-    # Bonus: semantic search over previously extracted clauses
     python main.py --search "how can the agreement be terminated?"
 """
 from __future__ import annotations
@@ -61,7 +53,7 @@ def main() -> None:
     parser.add_argument("--output-name", default="results",
                         help="Base filename for outputs (default: results).")
     parser.add_argument("--search", metavar="QUERY", default=None,
-                        help="Bonus: semantic search over extracted clauses.")
+                        help="Semantic search over extracted clauses.")
     parser.add_argument("--top-k", type=int, default=5, help="Results for --search.")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()

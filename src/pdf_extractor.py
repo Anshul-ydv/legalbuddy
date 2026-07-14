@@ -1,8 +1,3 @@
-"""Extract full text from contract PDF files.
-
-Uses pdfplumber as the primary extractor (better layout handling) and falls
-back to pypdf if pdfplumber fails on a given file.
-"""
 from __future__ import annotations
 
 import logging
@@ -31,10 +26,6 @@ def _extract_with_pypdf(path: Path) -> str:
 
 
 def extract_text_from_pdf(path: str | Path) -> str:
-    """Return the full text of a PDF, trying pdfplumber then pypdf.
-
-    Returns an empty string if both extractors fail.
-    """
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"PDF not found: {path}")
@@ -44,11 +35,11 @@ def extract_text_from_pdf(path: str | Path) -> str:
         if text.strip():
             return text
         logger.warning("pdfplumber returned empty text for %s; trying pypdf", path.name)
-    except Exception as exc:  # noqa: BLE001 - want to fall back on any failure
+    except Exception as exc:
         logger.warning("pdfplumber failed on %s (%s); trying pypdf", path.name, exc)
 
     try:
         return _extract_with_pypdf(path)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Both extractors failed on %s: %s", path.name, exc)
         return ""

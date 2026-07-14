@@ -1,7 +1,3 @@
-"""Tests for JSON parsing, clause normalization, and extractor logic.
-
-Uses a fake LLM client so no API key or network is required.
-"""
 from src.config import settings
 from src.extractor import (
     NOT_SPECIFIED,
@@ -12,8 +8,6 @@ from src.extractor import (
 
 
 class FakeClient:
-    """Returns a canned response; records the prompts it received."""
-
     def __init__(self, response: str):
         self.response = response
         self.calls: list[tuple[str, str]] = []

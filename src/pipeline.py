@@ -1,9 +1,3 @@
-"""End-to-end orchestration of the contract-processing pipeline.
-
-Flow:
-    load contracts -> extract PDF text -> normalize -> LLM extract + summarize
-    -> write CSV/JSON.
-"""
 from __future__ import annotations
 
 import json
@@ -38,15 +32,6 @@ def run_pipeline(
     data_dir: Path | None = None,
     limit: int | None = None,
 ) -> list[dict]:
-    """Process a subset of contracts and return the structured results.
-
-    Args:
-        subset_size: how many contracts to select from the dataset.
-        settings: resolved configuration.
-        use_few_shot: whether to include few-shot examples in extraction prompts.
-        data_dir: override the CUAD directory (useful for tests).
-        limit: hard cap on contracts actually processed (for quick smoke tests).
-    """
     subset_size = subset_size or settings.subset_size
     contracts = load_contract_paths(subset_size, data_dir=data_dir)
     if limit:
@@ -64,7 +49,7 @@ def run_pipeline(
                 continue
             result: ContractResult = extractor.process(contract.contract_id, text)
             results.append(result.to_dict())
-        except Exception as exc:  # noqa: BLE001 - keep processing remaining contracts
+        except Exception as exc:
             logger.error("Failed on %s: %s", contract.contract_id, exc)
 
     return results
@@ -72,7 +57,6 @@ def run_pipeline(
 
 def save_results(results: list[dict], output_dir: Path = OUTPUT_DIR,
                  basename: str = "results") -> tuple[Path, Path]:
-    """Write results to both CSV and JSON. Returns (csv_path, json_path)."""
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = output_dir / f"{basename}.csv"
     json_path = output_dir / f"{basename}.json"

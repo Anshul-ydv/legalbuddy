@@ -1,4 +1,4 @@
-
+"""Download and extract the CUAD dataset into ./data."""
 from __future__ import annotations
 
 import sys
@@ -8,7 +8,6 @@ from pathlib import Path
 
 from src.config import DATA_DIR
 
-# Public mirror of CUAD v1 on Zenodo.
 CUAD_URL = "https://zenodo.org/record/4595826/files/CUAD_v1.zip"
 ZIP_PATH = DATA_DIR / "CUAD_v1.zip"
 EXTRACT_DIR = DATA_DIR / "CUAD_v1"

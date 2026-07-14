@@ -1,14 +1,3 @@
-"""Load a subset of contracts from the CUAD dataset.
-
-CUAD ships as a zip containing (among other things):
-    CUAD_v1/full_contract_pdf/Part_I|II|III/<Category>/<Contract>.pdf
-    CUAD_v1/full_contract_txt/<Contract>.txt
-    CUAD_v1/CUAD_v1.json               (clause annotations)
-
-This module discovers the PDF files and returns a deterministic subset so runs
-are reproducible. If PDFs are missing but the pre-extracted .txt files exist,
-it can fall back to those.
-"""
 from __future__ import annotations
 
 import logging
@@ -22,8 +11,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class Contract:
-    """A single contract to process."""
-
     contract_id: str
     source_path: Path
     is_pdf: bool
@@ -34,11 +21,6 @@ def _find_files(root: Path, suffix: str) -> list[Path]:
 
 
 def load_contract_paths(subset_size: int, data_dir: Path | None = None) -> list[Contract]:
-    """Discover contract files and return a deterministic subset.
-
-    Prefers PDFs (the assignment asks for PDF extraction). Falls back to the
-    dataset's pre-extracted .txt files if no PDFs are present.
-    """
     root = data_dir or CUAD_DIR
     if not root.exists():
         raise FileNotFoundError(

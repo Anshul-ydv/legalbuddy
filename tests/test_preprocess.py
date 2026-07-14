@@ -1,4 +1,3 @@
-"""Tests for text normalization and chunking (no LLM required)."""
 from src.preprocess import chunk_text, normalize_text
 
 
@@ -37,7 +36,7 @@ def test_chunk_empty_returns_empty_list():
 
 def test_chunk_splits_long_text():
     para = "A" * 50
-    text = "\n\n".join([para] * 10)  # 10 paragraphs
+    text = "\n\n".join([para] * 10)
     chunks = chunk_text(text, max_chars=120, overlap=0)
     assert len(chunks) > 1
     assert all(len(c) <= 200 for c in chunks)

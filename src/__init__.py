@@ -1,1 +1,0 @@
-"""Contract processing pipeline package."""

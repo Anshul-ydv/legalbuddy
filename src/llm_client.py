@@ -1,14 +1,3 @@
-"""Provider-agnostic LLM client.
-
-Supports two backends selected via config:
-  - "openai": OpenAI API or any OpenAI-compatible endpoint (Ollama, vLLM,
-    Together, Groq, ...). Set OPENAI_BASE_URL to target a local/self-hosted server.
-  - "local":  A Hugging Face transformers model running on the local machine
-    (fully open-source, no API key needed).
-
-Both expose the same ``complete(...)`` interface so the rest of the pipeline is
-agnostic to the backend.
-"""
 from __future__ import annotations
 
 import logging
@@ -21,18 +10,13 @@ logger = logging.getLogger(__name__)
 
 
 class LLMClient(ABC):
-    """Common interface for all LLM backends."""
-
     @abstractmethod
     def complete(self, system: str, user: str, max_tokens: int = 1024,
                  temperature: float = 0.0) -> str:
-        """Return the model's text completion for a system+user prompt."""
         raise NotImplementedError
 
 
 class OpenAIClient(LLMClient):
-    """Client for OpenAI or any OpenAI-compatible chat completions endpoint."""
-
     def __init__(self, settings: Settings):
         from openai import OpenAI
 
@@ -49,7 +33,6 @@ class OpenAIClient(LLMClient):
 
     def complete(self, system: str, user: str, max_tokens: int = 1024,
                  temperature: float = 0.0) -> str:
-        # Simple retry with backoff for transient rate/network errors.
         last_exc: Exception | None = None
         for attempt in range(4):
             try:
@@ -63,7 +46,7 @@ class OpenAIClient(LLMClient):
                     temperature=temperature,
                 )
                 return (resp.choices[0].message.content or "").strip()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_exc = exc
                 wait = 2 ** attempt
                 logger.warning("LLM call failed (attempt %d): %s; retrying in %ds",
@@ -73,10 +56,8 @@ class OpenAIClient(LLMClient):
 
 
 class LocalHFClient(LLMClient):
-    """Client backed by a local Hugging Face transformers model."""
-
     def __init__(self, settings: Settings):
-        from transformers import pipeline  # lazy import; heavy dependency
+        from transformers import pipeline
 
         logger.info("Loading local model %s (first run downloads weights)...",
                     settings.local_model)
@@ -98,7 +79,6 @@ class LocalHFClient(LLMClient):
             do_sample=temperature > 0,
             temperature=max(temperature, 0.01),
         )
-        # transformers returns the full conversation; grab the assistant reply.
         generated = out[0]["generated_text"]
         if isinstance(generated, list):
             return generated[-1]["content"].strip()
@@ -106,7 +86,6 @@ class LocalHFClient(LLMClient):
 
 
 def get_llm_client(settings: Settings) -> LLMClient:
-    """Factory that returns the configured LLM client."""
     provider = settings.llm_provider.lower()
     if provider == "openai":
         return OpenAIClient(settings)

@@ -1,0 +1,25 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (CUAD is large; keep out of repo)
+data/CUAD_v1/
+data/*.zip
+*.pdf
+
+# Outputs (optional: comment out if you want to commit sample results)
+outputs/*.csv
+outputs/*.json
+!outputs/.gitkeep
+
+# OS
+.DS_Store
